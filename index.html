@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Fragebogen Dienstplan-App</title>
+<meta name="claude:search" content="Interaktiver Fragebogen auf Deutsch zur Planung einer Dienstplan-App für eine Kindergruppe. Lena klickt sich durch sieben Abschnitte mit Auswahlfeldern, Zahlen und Freitext, sieht oben eine Beispielwoche als Balkenplan und kopiert am Ende alle Antworten als Text. Korallenrot mit Blau. Auch: Anforderungen, Umfrage, Formular, Schichtplan.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1c1116);--ink:light-dark(#2b1420,#fbeee9);--soft:light-dark(#6d5560,#c9aeb0);
+--field:light-dark(#ff7a5c,#8f2f1c);--fieldink:light-dark(#2b1420,#fff3ee);
+--tint:light-dark(#fff0ea,#2c1a20);--line:light-dark(#e6d0c9,#543640);--edge:light-dark(#a07f80,#94727b);
+--act:light-dark(#2340c9,#a9b8ff);--actink:light-dark(#ffffff,#131a45);--pick:light-dark(#e6eaff,#28305f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Baloo 2",Figtree,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4.5vw,36px)}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--field);color:var(--fieldink);padding-block:clamp(24px,4vw,48px)}
+header .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+header p{max-width:52ch;margin-top:12px;font-size:17px}
+@media(min-width:860px){header .wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}}
+.plan{background:var(--bg);color:var(--ink);border-radius:18px;padding:16px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.days button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:600}
+.days button[aria-pressed=true]{background:var(--act);color:var(--actink)}
+.lanes{min-height:282px;margin-top:12px;display:grid;gap:4px;align-content:start}
+.lane{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;font-size:14px;font-weight:600}
+.track{position:relative;height:27px;background:var(--tint);border-radius:7px;overflow:hidden}
+.bar{position:absolute;inset-block:0;background:var(--field);color:var(--fieldink);border-radius:7px;font-size:13px;padding-inline:6px;line-height:27px;white-space:nowrap;overflow:hidden}
+.bar.n{background:repeating-linear-gradient(135deg,var(--act) 0 5px,transparent 5px 9px);border-radius:0 7px 7px 0}
+.bar.f{background:var(--pick);inset-inline:0}
+.track .t{position:absolute;inset-block:0;padding-inline:6px;font-size:13px;line-height:27px;white-space:nowrap}
+.axis{position:relative;height:20px;margin:6px 0 0 44px;font-size:13px;color:var(--soft)}
+.axis span{position:absolute}
+.plan small{display:block;margin-top:8px;font-size:13px;color:var(--soft)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:none;font-weight:600;color:var(--soft)}
+nav button[aria-current]{background:var(--pick);color:var(--ink)}
+nav span{font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+main{padding-block:32px 24px;scroll-margin-top:62px}
+main .wrap{max-width:820px}
+.lead{margin-top:8px;color:var(--soft);max-width:62ch}
+fieldset{border:0;margin:0;padding:30px 0;border-bottom:1px solid var(--line)}
+legend{float:left;width:100%;padding:0;font-size:19px;font-weight:700;line-height:1.3}
+legend+*{clear:both}
+.hint{color:var(--soft);margin:0;padding-top:4px;max-width:64ch}
+.opts{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}
+.opts label{position:relative;display:flex;align-items:center;min-height:46px;padding:9px 16px;border:1.5px solid var(--edge);border-radius:14px;font-weight:500;line-height:1.3;cursor:pointer}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts label:has(:checked){background:var(--act);border-color:var(--act);color:var(--actink)}
+.opts label:has(:focus-visible){outline:3px solid var(--act);outline-offset:2px}
+.opts label:has(:disabled){opacity:.45}
+.opts .dk{border-style:dashed;color:var(--soft)}
+textarea,input[type=text],input[type=number]{width:100%;min-height:46px;padding:10px 13px;border:1.5px solid var(--edge);border-radius:12px;background:var(--bg);font-size:16px}
+textarea{resize:vertical;display:block}
+::placeholder{color:var(--soft);opacity:1}
+.big{margin-top:14px}
+details{margin-top:10px}
+summary{display:inline-flex;align-items:center;min-height:44px;color:var(--act);font-weight:600;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.rows{display:grid;gap:10px;padding-top:14px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.row.t{grid-template-columns:52px minmax(0,1fr)}
+.row b{font-weight:600}
+.row small,.person small{display:block;font-size:14px;color:var(--soft);font-weight:400}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;height:44px;border:1.5px solid var(--edge);border-radius:12px;background:none;font-size:20px;line-height:1}
+.step output{width:36px;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.ok{margin-top:14px;min-height:46px;padding:0 18px;border:1.5px solid var(--act);border-radius:14px;background:none;color:var(--act);font-weight:600}
+.ok[aria-pressed=true]{background:var(--act);color:var(--actink)}
+.person{padding:18px;background:var(--tint);border-radius:16px;display:grid;gap:12px}
+.person h3{margin:0;font-size:20px;line-height:1.2}
+.person .opts{padding:6px 0 0}.person .opts label{background:var(--bg);min-height:44px;padding:6px 13px}
+.person .opts label:has(:checked){background:var(--act)}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.lab{font-weight:600;font-size:15px}
+.end{display:flex;flex-wrap:wrap;gap:10px;padding-top:28px}
+.btn{min-height:50px;padding:0 24px;border:0;border-radius:16px;background:var(--act);color:var(--actink);font-weight:700;transition:transform .12s ease-out}
+.btn:active{transform:scale(.97)}
+.btn.q{background:none;color:var(--ink);border:1.5px solid var(--edge)}
+#out{margin-top:18px;min-height:300px;font-size:15px;line-height:1.5}
+#msg{min-height:24px;margin-top:12px;font-weight:600}
+footer{color:var(--soft);font-size:14px;padding-block:8px 48px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div><h1>Lena, wie macht ihr euren Dienstplan?</h1>
+<p>Aus deinen Antworten entsteht die App. Euren Plan für KW 4 haben wir schon ausgelesen, deshalb musst du manches nur bestätigen.</p>
+<p>Du kannst jede Frage überspringen. Deine Antworten bleiben auf diesem Gerät gespeichert, bis du sie am Ende selbst verschickst.</p></div>
+<div class="plan"><div class="days" id="days" role="group" aria-label="Wochentag"></div><div class="lanes" id="lanes"></div>
+<div class="axis"><span style="left:0">6 Uhr</span><span style="left:25%;translate:-50%">12</span><span style="left:50%;translate:-50%">18</span><span style="left:75%;translate:-50%">24</span><span style="right:0">6 Uhr</span></div>
+<small>So lesen wir euren Plan KW 4/2027. Gestreift: Nachtbereitschaft.</small></div>
+</div></header>
+<nav aria-label="Abschnitte"><div class="wrap" id="nav"></div></nav>
+<main id="main"><div class="wrap" id="view"></div></main>
+<footer><div class="wrap">Bitte nur Kürzel verwenden und keine Angaben zu Kindern oder zu Krankheiten eintragen.</div></footer>
+
+<script>
+{
+const KEY='dienstplan-fragebogen-v1', DK='Weiß ich gerade nicht';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=i=>document.getElementById(i);
+
+/* Woche aus der Excel-Vorlage: Kürzel, Beginn, Ende, Nachtbereitschaft */
+const WEEK={
+Mo:[['KB',6,9.5],['AB',7,15.5],['EL',8,17],['AMR',12,19],['TD',17,21,1]],
+Di:[['TD',6,9.5],['AB',7,16],['KB',8,17],['JP',12,19],['AMR',17,21,1]],
+Mi:[['AMR',6,12],['AB',7,15.25],['HF',8,12],['KB',9,12],['TD',9,12],['JP',9,12],['EL',9,19],['NM',9,21,1],['MH']],
+Do:[['NM',6,9],['AB',7,15.25],['AMR',8,17],['TD',9.5,18.5],['EL',17,21,1],['MH']],
+Fr:[['EL',6,9.5],['AB',7,14.5],['HF',8,17],['TD',12,19],['JP',17,21,1],['MH']],
+Sa:[['JP',6,14],['KB',11,19],['MH',14.25,21,1]],
+So:[['MH',6,13.75],['EL',11,19],['HF',13,21,1]]};
+const PEOPLE=[['HF','23,25'],['EL','36,75'],['KB','23,5'],['TD','28,75'],['AMR','28,25'],['JP','24,25'],['NM','17,25'],['MH','40,15'],['AB','39']];
+
+/* t: one | many | text | nums | codes | check | people */
+const SECTIONS=[
+{id:'ablauf',n:'Ablauf',h:'Wie läuft die Planung heute?',l:'Damit die App zu eurem Rhythmus passt.',q:[
+{id:'zeitraum',t:'one',q:'Für welchen Zeitraum planst du auf einmal?',o:['1 Woche','2 Wochen','4 Wochen','Einen Kalendermonat','Länger als einen Monat']},
+{id:'vorlauf',t:'one',q:'Wie lange vorher muss der Plan bei der Leitung sein?',o:['Ein paar Tage','1 bis 2 Wochen','3 bis 4 Wochen','Länger','Nicht festgelegt']},
+{id:'planer',t:'one',q:'Wer erstellt den Plan?',o:['Nur ich','Ich, mit einer Vertretung','Mehrere gemeinsam'],p:'Wer vertritt dich, wenn du im Urlaub bist?'},
+{id:'selbst',t:'one',q:'Stehst du selbst mit im Plan?',o:[...PEOPLE.map(p=>'Ja, als '+p[0]),'Nein'] },
+{id:'abgabe',t:'many',q:'Wie gibst du die Excel-Datei ab?',o:['Per E-Mail','In einem gemeinsamen Ordner','Ausgedruckt und unterschrieben','Über ein anderes Programm']},
+{id:'format',t:'one',q:'Wie genau muss die Excel-Datei der Vorlage entsprechen?',o:['Exakt gleich, mit Logo und Formeln','Gleicher Aufbau reicht','Hauptsache, alles steht drin']},
+{id:'excelfelder',t:'many',q:'Welche Felder füllst du in der Excel tatsächlich aus?',s:'In KW 4 waren diese Felder leer.',o:['Korrektur','ND','Vorwoche','SOLL','Übertrag','IST','Keines davon']},
+{id:'aenderung',t:'many',q:'Der Plan ist abgegeben und jemand fällt aus. Was passiert dann?',o:['Neue Excel an die Leitung','Korrektur in derselben Datei','Nur im Team geklärt','Ich suche Ersatz','Das Team sucht selbst Ersatz']},
+{id:'nerv',t:'text',q:'Was kostet dich beim Planen am meisten Zeit oder Nerven?',p:'Zum Beispiel: Wünsche einsammeln, Wochenenden verteilen, Stunden zählen'}]},
+
+{id:'dienste',n:'Dienste',h:'Welche Dienste gibt es?',l:'Das haben wir aus KW 4 abgelesen. Sag uns, was davon immer gilt.',q:[
+{id:'schichten',t:'check',q:'Stimmen diese Dienste?',o:[
+['Tagdienst, Mo bis Fr','8 bis 17 Uhr'],
+['Mitteldienst, Mo bis Fr','12 bis 19 Uhr'],
+['Nachtdienst, Mo bis Fr','17 bis 21 Uhr, dann Bereitschaft, am nächsten Morgen 6 bis 9:30 Uhr'],
+['Teamsitzung am Mittwoch','9 bis 12 Uhr, fast alle sind da'],
+['Langer Mittwoch','Eine Person 9 bis 19 Uhr, eine 9 bis 21 Uhr mit Nacht'],
+['Tagdienst am Wochenende','11 bis 19 Uhr'],
+['Nachtdienst am Wochenende','Ab etwa 13 oder 14 Uhr bis 21 Uhr, dann Bereitschaft, am nächsten Morgen ab 6 Uhr'],
+['AB, Mo bis Fr','Ab 7 Uhr bis etwa 15:30 Uhr']],p:'Was ist anders? Wie nennt ihr die Dienste? Fehlt einer?'},
+{id:'zeiten',t:'one',q:'Sind die Uhrzeiten fest?',o:['Ja, immer gleich','Kleine Abweichungen bis etwa 1 Stunde','Ich passe sie oft an die Person an']},
+{id:'besetzung',t:'nums',q:'Wie viele Personen müssen mindestens da sein?',s:'Die Zahlen sind unsere Vermutung aus KW 4.',o:[['Mo bis Fr, 6 bis 8 Uhr',1],['Mo bis Fr, 8 bis 12 Uhr',2],['Mo bis Fr, 12 bis 19 Uhr',2],['Sa und So, 6 bis 11 Uhr',1],['Sa und So, 11 bis 19 Uhr',2],['Täglich ab 19 Uhr und nachts',1]]},
+{id:'ab',t:'one',q:'AB arbeitet Mo bis Fr tagsüber. Was ist das für eine Stelle?',o:['Gruppenleitung','Hauswirtschaft','Pädagogische Fachkraft mit festen Zeiten','Etwas anderes']},
+{id:'abzaehlt',t:'one',q:'Zählt AB bei der Mindestbesetzung mit?',o:['Ja','Nein','Nur im Notfall']},
+{id:'ferien',t:'many',q:'Wann läuft es anders als in einer normalen Woche?',o:['In den Schulferien','An Feiertagen','An Brückentagen','Bei Ausflügen oder Freizeiten','Eigentlich nie'],p:'Was ist dann anders? Zum Beispiel mehr Leute am Vormittag'},
+{id:'team',t:'one',q:'Müssen am Mittwoch alle zur Teamsitzung?',o:['Ja, alle','Alle außer Urlaub, Krankheit und Fortbildung','Nur wer kann','Findet nicht jede Woche statt']}]},
+
+{id:'nacht',n:'Nacht und Stunden',h:'Wie zählen Nächte und Stunden?',l:'Hier muss die App exakt rechnen, sonst stimmt die Excel nicht.',q:[
+{id:'nb',t:'one',q:'Eine Nachtbereitschaft zählt 2,25 Stunden. Stimmt unsere Rechnung?',s:'21 bis 6 Uhr sind 9 Stunden, davon 25 Prozent.',o:['Ja','Es sind immer 2,25, die Rechnung ist egal','Nein']},
+{id:'nachtfolge',t:'one',q:'Macht die Person, die nachts da ist, immer auch den Morgen danach?',o:['Ja, immer','Meistens','Nein']},
+{id:'nachtfrei',t:'one',q:'Was gilt nach dem Morgen, der auf eine Nacht folgt?',o:['Rest des Tages frei','Auch der nächste Tag frei','Keine feste Regel']},
+{id:'nachtmax',t:'one',q:'Wie viele Nächte pro Woche sind für eine Person höchstens in Ordnung?',o:['1','2','3','Mehr']},
+{id:'nachtreihe',t:'one',q:'Dürfen zwei Nächte direkt aufeinander folgen?',o:['Ja','Nur im Notfall','Nein']},
+{id:'pause',t:'one',q:'8 bis 17 Uhr zählt im Plan volle 9 Stunden. Wie ist das mit Pausen?',o:['Pause zählt als Arbeitszeit','Pause wird woanders abgezogen','Kommt auf die Person an']},
+{id:'kuerzel',t:'codes',q:'Was bedeuten die Kürzel in der Vorlage?',s:'Unsere Vermutung steht schon im Feld. Korrigiere, was nicht stimmt.',o:[['NB','Nachtbereitschaft'],['RB','Rufbereitschaft'],['U','Urlaub'],['KR','Krank'],['DB','Dienstbefreiung'],['FT','Feiertag'],['FB','Fortbildung'],['ND','Nachtdienst']]},
+{id:'tagwert',t:'one',q:'Ein Fortbildungstag zählt bei MH 7,8 Stunden. Wie ist das bei Teilzeit?',s:'7,8 ist ein Fünftel von 39 Stunden. Dieselbe Frage gilt für Urlaub und Krankheit.',o:['Immer 7,8','Wochenstunden der Person geteilt durch 5','Die Stunden, die geplant gewesen wären']},
+{id:'uebertrag',t:'one',q:'Wohin gehen Plus- und Minusstunden?',o:['Ich führe ein Stundenkonto','Die Leitung oder Verwaltung führt es','Jede Person selbst','Sie werden nicht gezählt']},
+{id:'abweichung',t:'one',q:'Wie weit darf eine Woche vom Vertrag abweichen?',o:['Möglichst gar nicht','Bis etwa 5 Stunden','Bis etwa 10 Stunden','Egal, wenn es im Monat passt','Egal, wenn es im Jahr passt']}]},
+
+{id:'leute',n:'Team',h:'Wer arbeitet bei euch?',l:'Was die App über jede Person wissen muss. Du kannst das später jederzeit in der App ändern.',q:[
+{id:'personen',t:'people',q:'Angaben je Person',s:'Unter jedem Kürzel stehen die Stunden aus KW 4. Das müssen nicht die Vertragsstunden sein.'},
+{id:'weitere',t:'many',q:'Wer kommt noch dazu?',o:['Aushilfen oder Springer','Auszubildende','Praktikanten oder FSJ','Niemand'],p:'Wie viele, und dürfen sie allein im Dienst sein?'},
+{id:'fachkraft',t:'one',q:'Muss immer eine Fachkraft im Dienst sein?',o:['Ja, immer','Nur nachts','Nur tagsüber','Alle sind Fachkräfte','Nein']},
+{id:'gruppen',t:'one',q:'Soll die App später auch für andere Gruppen funktionieren?',o:['Nein, nur Kindergruppe','Vielleicht später','Ja, wir helfen uns gegenseitig aus']}]},
+
+{id:'regeln',n:'Regeln und Fairness',h:'Was ist für euch ein fairer Plan?',l:'Daraus lernt die automatische Planung, worauf sie achten soll.',q:[
+{id:'fair',t:'many',max:3,q:'Was ist für Fairness am wichtigsten?',s:'Wähle höchstens drei.',o:['Nächte gleich verteilt','Wochenenden gleich verteilt','Feiertage gleich verteilt','Wünsche bei allen ähnlich oft erfüllt','Stunden nah am Vertrag','Freie Tage am Stück','Gleichmäßiger Rhythmus']},
+{id:'fairzeit',t:'one',q:'Über welchen Zeitraum soll es sich ausgleichen?',o:['Jeden Monat','Über ein Quartal','Über das ganze Jahr']},
+{id:'teilzeit',t:'one',q:'Wer weniger Stunden hat, macht auch weniger Nächte und Wochenenden?',o:['Ja, im Verhältnis zu den Stunden','Nein, alle gleich viele','Das lege ich je Person fest']},
+{id:'wochenende',t:'one',q:'Wie viele Wochenenden im Monat sollen mindestens frei sein?',o:['1','2','3','Keine feste Regel']},
+{id:'amstueck',t:'one',q:'Wie viele Tage am Stück darf jemand höchstens arbeiten?',o:['4','5','6','7 oder mehr','Keine feste Regel']},
+{id:'ruhe',t:'one',q:'Welche Ruhezeit zwischen zwei Diensten gilt bei euch?',s:'Üblich sind 11 Stunden. Tarif oder Dienstvereinbarung können etwas anderes festlegen.',o:['11 Stunden','10 Stunden','9 Stunden','Eine andere Regelung']},
+{id:'regelarten',t:'many',q:'Welche Regeln willst du je Person einstellen können?',o:['Keine Nächte','Höchstens so viele Nächte im Monat','Keine Wochenenden','Feste freie Wochentage','Nur bestimmte Dienste','Gern mehrere Tage am Stück frei','Lieber früh oder lieber spät','Nicht gemeinsam mit einer bestimmten Person','Gern gemeinsam mit einer bestimmten Person','Gilt nur für einen bestimmten Zeitraum'],p:'Welche Regel fehlt?'},
+{id:'konflikt',t:'one',q:'Es geht nicht alles auf. Was soll die App tun?',o:['Dienst offen lassen und mir zeigen','Einen Wunsch übergehen und mir sagen, welchen','Mir mehrere Varianten vorschlagen']},
+{id:'ungeschrieben',t:'text',q:'Welche ungeschriebenen Regeln hast du im Kopf?',p:'Alles, was eine neue Planerin nicht wissen würde'}]},
+
+{id:'wuensche',n:'Wünsche',h:'Was darf das Team eintragen?',l:'Alle tragen ihre Tage selbst am Handy ein. Du siehst alles gesammelt.',q:[
+{id:'wunscharten',t:'many',q:'Was sollen die anderen eintragen können?',o:['Ich kann nicht','Ich hätte lieber frei','Ich arbeite gern','Wunschdienst, zum Beispiel Nacht','Nur bestimmte Uhrzeiten möglich','Urlaub']},
+{id:'verbindlich',t:'one',q:'Wie verbindlich ist „Ich kann nicht“?',o:['Immer einhalten','Einhalten, aber ich darf es überstimmen','Nur ein starker Wunsch']},
+{id:'limit',t:'one',q:'Soll die Zahl der Sperrtage und Wünsche begrenzt sein?',o:['Nein','Ja, gleiche Zahl für alle','Ja, abhängig von den Stunden'],p:'Wie viele pro Monat?'},
+{id:'frist',t:'one',q:'Bis wann müssen Wünsche da sein?',o:['1 Woche vor der Planung','2 Wochen vorher','Bis zu einem festen Tag im Monat','Ich lege es jedes Mal fest']},
+{id:'sicht',t:'one',q:'Wer darf die Wünsche der anderen sehen?',o:['Nur ich','Alle im Team','Alle sehen, dass jemand fehlt, aber nicht warum']},
+{id:'urlaub',t:'one',q:'Wo wird Urlaub genehmigt?',o:['Bei der Leitung, ich trage ihn nur ein','Bei mir','Soll künftig über die App laufen']},
+{id:'tausch',t:'one',q:'Sollen Leute in der App Dienste tauschen können?',o:['Ja, ich bestätige den Tausch','Ja, auch ohne mich','Nein']},
+{id:'entwurf',t:'one',q:'Soll das Team den Plan sehen, bevor er fix ist?',o:['Ja, als Entwurf mit Rückmeldung','Ja, nur zum Ansehen','Nein, erst wenn er fix ist']}]},
+
+{id:'app',n:'App',h:'Wie wollt ihr die App nutzen?',l:'Zugang, Benachrichtigungen und was sonst noch wichtig ist.',q:[
+{id:'geraete',t:'many',q:'Welche Geräte nutzt das Team?',o:['iPhone','Android-Handy','Computer im Dienst','Tablet in der Gruppe']},
+{id:'planort',t:'one',q:'Woran willst du planen?',o:['Am Computer','Am Handy','An beidem']},
+{id:'zugang',t:'one',q:'Welcher Zugang passt am besten zum Team?',o:['Persönlicher Link, einmal antippen und angemeldet','Code per E-Mail','E-Mail und Passwort']},
+{id:'nachricht',t:'many',q:'Worüber soll die App benachrichtigen?',o:['Neuer Plan ist da','Mein Dienst wurde geändert','Erinnerung an die Wunschfrist','Tauschanfrage','Erinnerung vor dem Dienst']},
+{id:'kalender',t:'one',q:'Sollen Dienste im eigenen Handykalender erscheinen?',o:['Ja, unbedingt','Wäre nett','Nein']},
+{id:'stunden',t:'one',q:'Wer darf Stunden und Überstunden sehen?',o:['Jede Person nur die eigenen','Alle sehen alles','Nur ich']},
+{id:'leitung',t:'one',q:'Weiß die Leitung von der App?',s:'Es geht um Namen, Arbeitszeiten und Abwesenheiten eurer Mitarbeitenden. Dafür braucht es ihr Einverständnis.',o:['Ja, ist einverstanden','Ja, aber noch nicht entschieden','Nein, ich frage nach']},
+{id:'leitungzugang',t:'one',q:'Soll die Leitung selbst in die App schauen können?',o:['Ja, nur zum Ansehen','Ja, und dort freigeben','Nein, die Excel reicht']},
+{id:'alte',t:'one',q:'Kannst du uns alte Pläne geben?',s:'Damit testen wir, ob die automatische Planung brauchbare Ergebnisse liefert.',o:['Ja, mehrere Monate','Ja, ein paar Wochen','Nein']},
+{id:'traum',t:'text',q:'Was müsste die App können, damit du sie wirklich gern benutzt?',p:'Alles ist erlaubt'}]}];
+
+let S={a:{},n:{},p:{}}, cur=0, day='Mi';
+const good=o=>o&&typeof o==='object'&&o.a&&o.n&&o.p;
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}; window.claude?.hot?.snapshot?.(()=>({S,cur}))};
+
+const filled=v=>Array.isArray(v)?v.length>0:v&&typeof v==='object'?Object.values(v).some(filled):!!String(v??'').trim();
+const answered=q=>filled(q.t==='people'?S.p:S.a[q.id])||filled(S.n[q.id]);
+
+function drawPlan(){
+  $('days').innerHTML=Object.keys(WEEK).map(d=>`<button type="button" data-day="${d}" aria-pressed="${d===day}">${d}</button>`).join('');
+  const f=h=>Math.floor(h)+(h%1?':'+String(h%1*60).padStart(2,'0'):''), x=h=>(h-6)/24*100;
+  $('lanes').innerHTML=WEEK[day].map(([k,a,b,n])=>`<div class="lane"><span>${k}</span><div class="track">${a==null?'<span class="bar f">Fortbildung</span>':
+    `<span class="bar" title="${f(a)} bis ${f(b)} Uhr" style="left:${x(a)}%;width:${(b-a)/24*100}%">${b-a>=6?f(a)+'–'+f(b):''}</span>${b-a<6?`<span class="t" style="${n?`right:${(30-a)/24*100}%`:`left:${x(b)}%`}">${f(a)}–${f(b)}</span>`:''}${n?`<span class="bar n" title="Nachtbereitschaft" style="left:${x(21)}%;width:${9/24*100}%"></span>`:''}`}</div></div>`).join('');
+}
+function drawNav(){
+  $('nav').innerHTML=SECTIONS.map((s,i)=>`<button type="button" data-go="${i}" ${i===cur?'aria-current="step"':''}>${s.n} <span>${s.q.filter(answered).length}/${s.q.length}</span></button>`).join('')+
+  `<button type="button" data-go="${SECTIONS.length}" ${cur===SECTIONS.length?'aria-current="step"':''}>Abschluss</button>`;
+}
+function navShow(){const b=$('nav').querySelector('[aria-current]');if(b)$('nav').scrollLeft=b.offsetLeft-$('nav').offsetLeft-20}
+
+const pick=(name,o,val,type,extra='')=>`<label class="${o===DK?'dk':''}"><input type="${type}" id="${name}-${o.replace(/\W+/g,'_')}" name="${name}" value="${esc(o)}" ${extra} ${(type==='radio'?val===o:(val||[]).includes(o))?'checked':''}>${esc(o)}</label>`;
+
+const BODY={
+one:q=>`<div class="opts">${[...q.o,DK].map(o=>pick(q.id,o,S.a[q.id],'radio',`data-one="${q.id}"`)).join('')}</div>`,
+many:q=>{const v=S.a[q.id]||[];return `<div class="opts">${q.o.map(o=>pick(q.id,o,v,'checkbox',`data-many="${q.id}" ${q.max&&v.length>=q.max&&!v.includes(o)?'disabled':''}`)).join('')}</div>`},
+text:q=>`<textarea class="big" id="t-${q.id}" rows="4" data-text="${q.id}" aria-label="${esc(q.q)}" placeholder="${esc(q.p||'')}">${esc(S.a[q.id]||'')}</textarea>`,
+nums:q=>{const v=S.a[q.id];return `<div class="rows">${q.o.map(([l,d],i)=>`<div class="row"><b>${l}</b><div class="step"><button type="button" data-num="${q.id}" data-i="${i}" data-d="-1" aria-label="${l}: weniger">−</button><output>${v?v[i]:d}</output><button type="button" data-num="${q.id}" data-i="${i}" data-d="1" aria-label="${l}: mehr">+</button></div></div>`).join('')}</div>${okBtn(q)}`},
+codes:q=>{const v=S.a[q.id];return `<div class="rows">${q.o.map(([k,g],i)=>`<label class="row t"><b>${k}</b><input type="text" id="c-${k}" data-code="${q.id}" data-i="${i}" value="${esc(v?v[i]:g)}"></label>`).join('')}</div>${okBtn(q)}`},
+check:q=>{const v=S.a[q.id]||{};return `<div class="rows">${q.o.map(([l,d],i)=>`<div class="person"><div><b>${l}</b><small>${d}</small></div><div class="opts" role="group" aria-label="${l}">${['Stimmt','Fast','Stimmt nicht'].map(o=>pick(q.id+i,o,v[i],'radio',`data-check="${q.id}" data-i="${i}"`)).join('')}</div></div>`).join('')}</div>`},
+people:()=>`<div class="rows">${PEOPLE.map(([k,h])=>{const v=S.p[k]||{},r=(f,l,o)=>`<div role="group" aria-label="${k}: ${l}"><span class="lab">${l}</span><div class="opts">${o.map(x=>pick(k+f,x,v[f],'radio',`data-person="${k}" data-f="${f}"`)).join('')}</div></div>`;
+ return `<div class="person"><h3>${k}<small>In KW 4 geplant: ${h} Stunden</small></h3>
+ <label><span class="lab">Vertragsstunden pro Woche</span><input type="number" inputmode="decimal" step="any" min="0" max="60" id="p-${k}-std" data-person="${k}" data-f="std" value="${esc(v.std||'')}"></label>
+ <div class="two">${r('nacht','Nächte',['Ja','Selten','Nein'])}${r('we','Wochenenden',['Ja','Selten','Nein'])}</div>
+ <label><span class="lab">Besonderheiten und Vorlieben</span><textarea rows="2" id="p-${k}-txt" data-person="${k}" data-f="txt" placeholder="Zum Beispiel: gern 3 Tage am Stück frei, nie dienstags">${esc(v.txt||'')}</textarea></label></div>`}).join('')}</div>`
+};
+const okBtn=q=>`<button type="button" class="ok" data-ok="${q.id}" aria-pressed="${!!S.a[q.id]}">${S.a[q.id]?'Übernommen':'Passt so'}</button>`;
+
+function view(){
+  const s=SECTIONS[cur];
+  if(!s)return drawEnd();
+  $('view').innerHTML=`<h2>${s.h}</h2><p class="lead">${s.l}</p>`+s.q.map(q=>`<fieldset><legend>${q.q}</legend><p class="hint">${q.s||(q.t==='many'&&!q.max?'Mehrere Antworten möglich.':'')}</p>${BODY[q.t](q)}${q.t==='text'?'':
+  `<details ${S.n[q.id]||q.t==='check'?'open':''}><summary>Etwas dazu schreiben</summary><textarea rows="2" id="n-${q.id}" data-note="${q.id}" aria-label="Anmerkung: ${esc(q.q)}" placeholder="${esc(q.p||'Zum Beispiel eine Ausnahme oder eine andere Antwort')}">${esc(S.n[q.id]||'')}</textarea></details>`}</fieldset>`).join('')+
+  `<div class="end">${cur?'<button type="button" class="btn q" data-go="'+(cur-1)+'">Zurück</button>':''}<button type="button" class="btn" data-go="${cur+1}">${SECTIONS[cur+1]?'Weiter zu '+SECTIONS[cur+1].n:'Weiter zum Abschluss'}</button></div>`;
+}
+function report(){
+  const L=['FRAGEBOGEN DIENSTPLAN-APP','Stand: '+new Date().toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})];
+  for(const s of SECTIONS){L.push('','## '+s.n);
+    for(const q of s.q){const v=S.a[q.id];let a;
+      if(q.t==='people'){a=PEOPLE.map(([k])=>{const p=S.p[k]||{};return filled(p)?`\n  - ${k}: Vertrag ${p.std||'offen'} Std; Nächte ${p.nacht||'offen'}; Wochenenden ${p.we||'offen'}${p.txt?.trim()?'; '+p.txt.trim():''}`:`\n  - ${k}: offen`}).join('')}
+      else if(q.t==='check')a=q.o.map(([l,d],i)=>`\n  - ${l} (${d}): ${v?.[i]||'offen'}`).join('');
+      else if(q.t==='nums'||q.t==='codes')a=(v?'':'nicht bestätigt, Vermutung:')+q.o.map(([l,d],i)=>`\n  - ${l}: ${v?v[i]:d}`).join('');
+      else a=filled(v)?(Array.isArray(v)?v.join('; '):String(v).trim()):'offen';
+      L.push(`[${q.id}] ${q.q}`,'→ '+a);
+      if(S.n[q.id]?.trim())L.push('  Anmerkung: '+S.n[q.id].trim());
+    }}
+  return L.join('\n');
+}
+function drawEnd(){
+  const all=SECTIONS.flatMap(s=>s.q),open=all.filter(q=>!answered(q)).length;
+  let top=false;try{top=window.self===window.top}catch{}
+  $('view').innerHTML=`<h2>${open?'Fast fertig':'Alles beantwortet'}</h2><p class="lead">${open?(open===1?'1 Frage ist':open+' Fragen sind')+' noch offen. Du kannst sie auch offen lassen.':'Danke dir.'} Kopiere die Antworten und schick sie per Nachricht zurück.</p>
+  <div class="end"><button type="button" class="btn" id="copy">Antworten kopieren</button>${top&&navigator.share?'<button type="button" class="btn q" id="share">Teilen</button>':''}${top?'<button type="button" class="btn q" id="save">Als Datei speichern</button>':''}</div>
+  <p id="msg" role="status"></p><textarea id="out" readonly aria-label="Deine Antworten">${esc(report())}</textarea>
+  <div class="end"><button type="button" class="btn q" data-go="${SECTIONS.length-1}">Zurück</button></div>`;
+}
+function go(i){cur=Math.max(0,Math.min(SECTIONS.length,i));persist();drawNav();view();navShow();$('main').scrollIntoView()}
+const find=id=>SECTIONS.flatMap(s=>s.q).find(q=>q.id===id);
+const base=q=>S.a[q.id]||q.o.map(o=>o[1]);
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.day){day=d.day;drawPlan();$('days').querySelector(`[data-day=${day}]`).focus();return}
+  if(d.go!=null)return go(+d.go);
+  if(d.num||d.ok){const q=find(d.num||d.ok),v=[...base(q)];
+    if(d.num){v[d.i]=Math.max(0,Math.min(9,v[d.i]+ +d.d));b.parentNode.querySelector('output').textContent=v[d.i]}
+    if(d.ok&&S.a[q.id])delete S.a[q.id];else S.a[q.id]=v;
+    if(d.ok&&!S.a[q.id]){view();document.querySelector(`[data-ok=${q.id}]`).focus()}
+    markOk(q);persist();drawNav();navShow();return}
+  if(b.id==='copy'){try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='Kopiert. Jetzt in eine Nachricht einfügen.'}
+    catch{$('out').focus();$('out').select();$('msg').textContent='Kopieren ging nicht automatisch. Der Text ist markiert, bitte selbst kopieren.'}}
+  if(b.id==='share')navigator.share({title:'Fragebogen Dienstplan-App',text:$('out').value}).catch(()=>{});
+  if(b.id==='save'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain;charset=utf-8'}));a.download='antworten-dienstplan.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+});
+function markOk(q){const o=document.querySelector(`[data-ok=${q.id}]`);if(o){o.setAttribute('aria-pressed',!!S.a[q.id]);o.textContent=S.a[q.id]?'Übernommen':'Passt so'}}
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.one)S.a[d.one]=t.value;
+  else if(d.many){const q=find(d.many),boxes=[...document.getElementsByName(d.many)];S.a[d.many]=boxes.filter(x=>x.checked).map(x=>x.value);
+    if(q.max)boxes.forEach(x=>x.disabled=!x.checked&&S.a[d.many].length>=q.max)}
+  else if(d.text)S.a[d.text]=t.value;
+  else if(d.note)S.n[d.note]=t.value;
+  else if(d.check)(S.a[d.check]??={})[d.i]=t.value;
+  else if(d.person)(S.p[d.person]??={})[d.f]=t.value;
+  else if(d.code){const q=find(d.code),v=[...base(q)];v[d.i]=t.value;S.a[q.id]=v;markOk(q)}
+  else return;
+  persist();const x=$('nav').scrollLeft;drawNav();$('nav').scrollLeft=x;
+});
+function start(d){
+  if(good(d?.S)){S=d.S;cur=d.cur|0}
+  else try{const o=JSON.parse(localStorage.getItem(KEY));if(good(o))S=o}catch{}
+  drawPlan();drawNav();view();navShow();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
